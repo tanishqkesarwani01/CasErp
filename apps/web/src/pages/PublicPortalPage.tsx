@@ -473,10 +473,6 @@ export const PublicPortalPage: React.FC = () => {
             </p>
             <p>{inst?.address || inst?.university || 'Dr. A.P.J. Abdul Kalam Technical University'}</p>
           </div>
-          <div className="flex flex-col sm:items-end">
-            {inst?.contactEmail && <span>{inst.contactEmail}</span>}
-            {inst?.contactPhone && <span>{inst.contactPhone}</span>}
-          </div>
         </div>
       </footer>
 
