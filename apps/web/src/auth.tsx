@@ -85,6 +85,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     void refreshStatus();
   }, [refreshStatus]);
 
+  useEffect(() => {
+    const onExpired = () => {
+      setAccessToken(null);
+      setUser(null);
+    };
+    window.addEventListener('cas:session-expired', onExpired);
+    return () => window.removeEventListener('cas:session-expired', onExpired);
+  }, []);
+
   const hasPermission = useCallback(
     (...perms: Permission[]) => {
       if (!user) return false;

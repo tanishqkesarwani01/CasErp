@@ -64,6 +64,7 @@ export async function apiFetch<T = any>(
       return apiFetch<T>(path, { ...options, _retried: true });
     }
     setAccessToken(null);
+    window.dispatchEvent(new CustomEvent('cas:session-expired'));
   }
 
   if (!res.ok) {
