@@ -14,10 +14,11 @@ export async function connectDatabase(): Promise<void> {
   mongoose.set('strictQuery', true);
   fs.mkdirSync(env.uploadsDir, { recursive: true });
 
-  // Attempt configured MongoDB URI first (short timeout so fallback feels instant)
+  // Attempt configured MongoDB URI first (short timeout only for local fallback; 15s for Atlas/remote)
   try {
+    const isRemote = !env.mongodbUri.includes('127.0.0.1') && !env.mongodbUri.includes('localhost');
     await mongoose.connect(env.mongodbUri, {
-      serverSelectionTimeoutMS: 2500,
+      serverSelectionTimeoutMS: isRemote ? 15000 : 2500,
     });
     activeMode = 'external';
     console.log(`[DB] Connected to MongoDB at ${env.mongodbUri}`);
