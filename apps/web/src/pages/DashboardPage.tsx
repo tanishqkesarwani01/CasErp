@@ -19,6 +19,20 @@ import { useI18n } from '../i18n';
 import { Alert, Badge, Card, EmptyState, PageHeader, StatCard } from '../components/UI';
 
 interface DashboardResponse {
+  metrics?: {
+    users?: number;
+    students?: number;
+    faculty?: number;
+    departments?: number;
+    programs?: number;
+    courses?: number;
+    offerings?: number;
+    pendingAdmissions?: number;
+    publishedCirculars?: number;
+    unpaidInvoices?: number;
+    myOfferings?: number;
+    myEnrollments?: number;
+  };
   counts?: {
     users?: number;
     students?: number;
@@ -149,7 +163,18 @@ export const DashboardPage: React.FC = () => {
   }, [load]);
 
   const roleMeta = user ? ROLE_MAP[user.roleCode] : null;
-  const counts = data?.counts || {};
+  const m = data?.metrics;
+  const counts = {
+    users: m?.users ?? data?.counts?.users ?? 0,
+    students: m?.students ?? data?.counts?.students ?? 0,
+    faculty: m?.faculty ?? data?.counts?.faculty ?? 0,
+    departments: m?.departments ?? data?.counts?.departments ?? 0,
+    programs: m?.programs ?? data?.counts?.programs ?? 0,
+    courses: m?.courses ?? data?.counts?.courses ?? 0,
+    offerings: m?.offerings ?? data?.counts?.offerings ?? 0,
+    admissionsPending: m?.pendingAdmissions ?? data?.counts?.admissionsPending ?? 0,
+    circulars: m?.publishedCirculars ?? data?.counts?.circulars ?? 0,
+  };
   const circulars = data?.recentCirculars || [];
   const permittedLinks = QUICK_LINKS.filter((l) => hasPermission(...l.perms));
 
@@ -197,7 +222,7 @@ export const DashboardPage: React.FC = () => {
       ) : (
         <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard label="Students" value={loading ? '—' : counts.students ?? 0} hint={`${counts.users ?? 0} total accounts`} />
-          <StatCard label="Faculty" value={loading ? '—' : counts.faculty ?? 0} hint={`${counts.departments ?? 0} departments`} />
+          <StatCard label="Faculty" value={loading ? '—' : counts.faculty ?? 0} hint={`${counts.departments ?? 0} ${counts.departments === 1 ? 'department' : 'departments'}`} />
           <StatCard label="Programs & Courses" value={loading ? '—' : `${counts.programs ?? 0} / ${counts.courses ?? 0}`} hint={`${counts.offerings ?? 0} active offerings`} />
           <StatCard label="Pending Admissions" value={loading ? '—' : counts.admissionsPending ?? 0} hint={`${counts.circulars ?? 0} published circulars`} />
         </div>

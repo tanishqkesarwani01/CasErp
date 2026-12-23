@@ -35,7 +35,7 @@ export const StatCard: React.FC<{
 }> = ({ label, value, hint }) => (
   <div className="border border-hairline bg-white px-5 py-4">
     <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-muted">{label}</p>
-    <p className="mt-2 font-serif text-3xl font-semibold text-navy tabular-nums">{value}</p>
+    <p className="mt-2 font-sans text-3xl font-semibold tracking-tight text-navy tabular-nums">{value}</p>
     {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
   </div>
 );

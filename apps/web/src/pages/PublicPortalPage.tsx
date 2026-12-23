@@ -338,7 +338,7 @@ export const PublicPortalPage: React.FC = () => {
               return (
                 <div key={item.label} className="px-5 py-6 text-center">
                   <Icon className="mx-auto mb-2 h-4 w-4 text-brass" />
-                  <p className="font-serif text-3xl font-semibold text-navy tabular-nums">
+                  <p className="font-sans text-3xl font-semibold tracking-tight text-navy tabular-nums">
                     {loading ? '—' : item.value}
                   </p>
                   <p className="mt-1 text-[11px] uppercase tracking-[0.1em] text-muted">{item.label}</p>

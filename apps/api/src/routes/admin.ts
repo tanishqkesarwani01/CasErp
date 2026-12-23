@@ -63,6 +63,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
   try {
     const user = req.user!;
     const [
+      users,
       departments,
       programs,
       courses,
@@ -76,6 +77,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
       myOfferings,
       myEnrollments,
     ] = await Promise.all([
+      UserModel.countDocuments({}),
       DepartmentModel.countDocuments({ status: 'ACTIVE' }),
       ProgramModel.countDocuments({ status: 'ACTIVE' }),
       CourseModel.countDocuments({ status: 'ACTIVE' }),
@@ -102,6 +104,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
     res.json({
       roleCode: user.roleCode,
       metrics: {
+        users,
         departments,
         programs,
         courses,
