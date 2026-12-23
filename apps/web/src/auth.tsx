@@ -37,7 +37,7 @@ interface AuthContextValue {
   loading: boolean;
   hasPermission: (...perms: Permission[]) => boolean;
   refreshStatus: () => Promise<void>;
-  login: (email: string, password: string) => Promise<AuthUser>;
+  login: (email: string, password: string, roleCode?: RoleCode) => Promise<AuthUser>;
   logout: () => Promise<void>;
   completeSetup: (accessToken: string, user: AuthUser) => Promise<void>;
 }
@@ -94,10 +94,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [user]
   );
 
-  const login = async (email: string, password: string): Promise<AuthUser> => {
+  const login = async (email: string, password: string, roleCode?: RoleCode): Promise<AuthUser> => {
     const res = await apiFetch<{ accessToken: string; user: AuthUser }>('/api/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, ...(roleCode ? { roleCode } : {}) }),
       skipAuth: true,
     });
     setAccessToken(res.accessToken);

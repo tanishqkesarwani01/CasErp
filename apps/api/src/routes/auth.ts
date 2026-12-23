@@ -255,6 +255,24 @@ router.post('/login', async (req: Request, res: Response) => {
       return;
     }
 
+    if (data.roleCode && data.roleCode !== user.roleCode) {
+      await logAudit({
+        req,
+        actorId: String(user._id),
+        actorEmail: user.email,
+        actorRole: user.roleCode,
+        action: 'LOGIN_ROLE_MISMATCH',
+        entityType: 'User',
+        entityId: String(user._id),
+        summary: `Login denied: selected role ${data.roleCode} does not match account role ${user.roleCode}`,
+      });
+      res.status(403).json({
+        error: 'Selected user role does not match your account. Please choose the correct role.',
+        code: 'ROLE_MISMATCH',
+      });
+      return;
+    }
+
     await UserModel.updateOne(
       { _id: user._id },
       { $set: { failedLoginAttempts: 0, lockedUntil: null } }

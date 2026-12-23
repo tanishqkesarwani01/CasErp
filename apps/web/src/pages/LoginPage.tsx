@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Globe, Lock } from 'lucide-react';
+import { ROLE_TEMPLATES, type RoleCode } from '@cas-erp/shared';
 import { ApiError } from '../api';
 import { useAuth } from '../auth';
 import { useI18n } from '../i18n';
@@ -9,10 +10,11 @@ import { Alert, Button, Field, inputClass } from '../components/UI';
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const { user, needsSetup, institution, login } = useAuth();
-  const { t, toggleLang } = useI18n();
+  const { t, lang, toggleLang } = useI18n();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [roleCode, setRoleCode] = useState<RoleCode | ''>('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -24,9 +26,13 @@ export const LoginPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    if (!roleCode) {
+      setError('Please select your user role.');
+      return;
+    }
     setBusy(true);
     try {
-      await login(email.trim(), password);
+      await login(email.trim(), password, roleCode);
       navigate('/app', { replace: true });
     } catch (err) {
       setError(
@@ -116,6 +122,22 @@ export const LoginPage: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
+            </Field>
+            <Field label="User Role" htmlFor="login-role" required>
+              <select
+                id="login-role"
+                className={inputClass}
+                required
+                value={roleCode}
+                onChange={(e) => setRoleCode(e.target.value as RoleCode | '')}
+              >
+                <option value="">Please Select User Role</option>
+                {ROLE_TEMPLATES.map((role) => (
+                  <option key={role.code} value={role.code}>
+                    {lang === 'hi' ? role.labelHi : role.labelEn}
+                  </option>
+                ))}
+              </select>
             </Field>
             <Button type="submit" disabled={busy} className="mt-2 w-full">
               <Lock className="h-4 w-4" />

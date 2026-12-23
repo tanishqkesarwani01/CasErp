@@ -30,6 +30,7 @@ export const setupSchema = z.object({
 export const loginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(1),
+  roleCode: roleCodeSchema.optional(),
 });
 
 export const changePasswordSchema = z.object({
