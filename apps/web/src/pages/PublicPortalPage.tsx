@@ -208,8 +208,10 @@ export const PublicPortalPage: React.FC = () => {
     setTrackResult(null);
     setTrackBusy(true);
     try {
-      const qs = new URLSearchParams({ code: trackCode.trim() });
-      if (trackEmail.trim()) qs.set('email', trackEmail.trim());
+      const qs = new URLSearchParams({
+        trackingCode: trackCode.trim(),
+        email: trackEmail.trim(),
+      });
       const res = await apiFetch<{ application?: TrackResult } & TrackResult>(
         `/api/public/admissions/track?${qs.toString()}`,
         { skipAuth: true }
@@ -710,11 +712,12 @@ export const PublicPortalPage: React.FC = () => {
               onChange={(e) => setTrackCode(e.target.value)}
             />
           </Field>
-          <Field label="Registered Email (optional)" htmlFor="track-email">
+          <Field label="Registered Email" htmlFor="track-email" required>
             <input
               id="track-email"
               type="email"
               className={inputClass}
+              required
               value={trackEmail}
               onChange={(e) => setTrackEmail(e.target.value)}
             />

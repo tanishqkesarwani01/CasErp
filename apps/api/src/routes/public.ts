@@ -122,7 +122,7 @@ router.post('/admissions/apply', async (req: Request, res: Response) => {
 // GET /admissions/track?trackingCode=...&email=...
 router.get('/admissions/track', async (req: Request, res: Response) => {
   try {
-    const trackingCode = String(req.query.trackingCode || '').trim().toUpperCase();
+    const trackingCode = String(req.query.trackingCode || req.query.code || '').trim().toUpperCase();
     const email = String(req.query.email || '').trim().toLowerCase();
 
     if (!trackingCode || !email) {

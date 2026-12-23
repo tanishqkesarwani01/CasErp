@@ -102,7 +102,7 @@ export const AdmissionsPage: React.FC = () => {
     try {
       const qs = statusFilter ? `?status=${statusFilter}` : '';
       const [appsRes, plansRes] = await Promise.all([
-        apiFetch<{ applications: ApplicationItem[] } | ApplicationItem[]>(`/api/admissions${qs}`),
+        apiFetch<{ applications: ApplicationItem[] } | ApplicationItem[]>(`/api/admissions/applications${qs}`),
         apiFetch<{ feePlans: FeePlanOption[] } | FeePlanOption[]>('/api/fees/plans').catch(() => []),
       ]);
       setItems(Array.isArray(appsRes) ? appsRes : appsRes.applications || []);
@@ -139,7 +139,7 @@ export const AdmissionsPage: React.FC = () => {
     setReviewBusy(true);
     setReviewError('');
     try {
-      await apiFetch(`/api/admissions/${reviewing._id}/decision`, {
+      await apiFetch(`/api/admissions/applications/${reviewing._id}/decision`, {
         method: 'POST',
         body: JSON.stringify({ status: decisionStatus, remarks }),
       });
@@ -161,7 +161,7 @@ export const AdmissionsPage: React.FC = () => {
       const fd = new FormData();
       fd.append('file', docFile);
       if (docTitle.trim()) fd.append('title', docTitle.trim());
-      await apiFetch(`/api/admissions/${reviewing._id}/documents`, {
+      await apiFetch(`/api/admissions/applications/${reviewing._id}/documents`, {
         method: 'POST',
         body: fd,
       });
@@ -205,7 +205,7 @@ export const AdmissionsPage: React.FC = () => {
       if (convertForm.feePlanId) payload.feePlanId = convertForm.feePlanId;
       if (convertForm.dueDate) payload.dueDate = convertForm.dueDate;
 
-      await apiFetch(`/api/admissions/${converting._id}/convert`, {
+      await apiFetch(`/api/admissions/applications/${converting._id}/convert`, {
         method: 'POST',
         body: JSON.stringify(payload),
       });
