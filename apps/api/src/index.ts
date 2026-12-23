@@ -16,7 +16,6 @@ import attendanceRoutes from './routes/attendance.js';
 import feesRoutes from './routes/fees.js';
 import examsRoutes from './routes/exams.js';
 import lmsRoutes from './routes/lms.js';
-import qrRoutes from './routes/qr.js';
 import reportsRoutes from './routes/reports.js';
 
 const app = express();
@@ -46,7 +45,6 @@ app.use('/api/attendance', attendanceRoutes);
 app.use('/api/fees', feesRoutes);
 app.use('/api/exams', examsRoutes);
 app.use('/api/lms', lmsRoutes);
-app.use('/api/qr', qrRoutes);
 app.use('/api/reports', reportsRoutes);
 
 // 404 handler for unknown API routes

@@ -6,10 +6,9 @@ import {
   DepartmentModel,
   InstitutionSettingsModel,
   ProgramModel,
-  QrCredentialModel,
   UserModel,
 } from '../models/index.js';
-import { generateCode, verifyQrPayloadSignature } from '../utils/crypto.js';
+import { generateCode } from '../utils/crypto.js';
 import { parseBody } from '../utils/exports.js';
 
 const router = Router();
@@ -177,97 +176,6 @@ router.get('/admissions/track', async (req: Request, res: Response) => {
   } catch (err) {
     console.error('[PublicRoute:track]', err);
     res.status(500).json({ error: 'Failed to track application', code: 'INTERNAL_ERROR' });
-  }
-});
-
-// POST /qr/verify
-router.post('/qr/verify', async (req: Request, res: Response) => {
-  try {
-    const { payload, signature, credentialId } = req.body || {};
-
-    if (!credentialId && (!payload || !signature)) {
-      res.status(400).json({
-        error: 'Provide either credentialId or both payload and signature',
-        code: 'INVALID_REQUEST',
-      });
-      return;
-    }
-
-    let credential: any = null;
-    if (credentialId && typeof credentialId === 'string') {
-      credential = await QrCredentialModel.findOne({
-        credentialId: credentialId.trim().toUpperCase(),
-      })
-        .populate('subjectUserId', 'name email rollNo employeeId')
-        .lean();
-    } else if (payload && typeof payload === 'object' && payload.credentialId) {
-      credential = await QrCredentialModel.findOne({
-        credentialId: String(payload.credentialId).trim().toUpperCase(),
-      })
-        .populate('subjectUserId', 'name email rollNo employeeId')
-        .lean();
-    }
-
-    if (!credential) {
-      res.json({
-        valid: false,
-        status: 'NOT_FOUND',
-        credential: null,
-      });
-      return;
-    }
-
-    if (credential.revokedAt) {
-      res.json({
-        valid: false,
-        status: 'REVOKED',
-        credential: {
-          credentialId: credential.credentialId,
-          docType: credential.docType,
-          title: credential.title,
-          revokedAt: credential.revokedAt,
-        },
-      });
-      return;
-    }
-
-    const payloadToVerify = payload ?? credential.payload;
-    const signatureToVerify = signature ?? credential.signature;
-    const signatureValid = verifyQrPayloadSignature(payloadToVerify, String(signatureToVerify || ''));
-
-    // Also verify against stored signature if caller supplied payload/signature
-    const matchesStored =
-      !signature || String(signature).trim().toLowerCase() === String(credential.signature).trim().toLowerCase();
-
-    if (!signatureValid || !matchesStored) {
-      res.json({
-        valid: false,
-        status: 'TAMPERED',
-        credential: {
-          credentialId: credential.credentialId,
-          docType: credential.docType,
-          title: credential.title,
-        },
-      });
-      return;
-    }
-
-    res.json({
-      valid: true,
-      status: 'VERIFIED',
-      credential: {
-        credentialId: credential.credentialId,
-        docType: credential.docType,
-        title: credential.title,
-        summary: credential.summary,
-        subject: credential.subjectUserId,
-        payload: credential.payload,
-        issuedAt: credential.createdAt,
-      },
-    });
-  } catch (err) {
-    console.error('[PublicRoute:qr-verify]', err);
-    res.status(500).json({ error: 'QR verification failed', code: 'INTERNAL_ERROR' });
   }
 });
 

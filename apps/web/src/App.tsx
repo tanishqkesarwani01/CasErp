@@ -16,7 +16,6 @@ import { AttendancePage } from './pages/AttendancePage';
 import { FeesPage } from './pages/FeesPage';
 import { ExamsPage } from './pages/ExamsPage';
 import { LmsPage } from './pages/LmsPage';
-import { QrPage } from './pages/QrPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { AuditPage } from './pages/AuditPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -70,7 +69,6 @@ export default function App() {
         <Route path="fees" element={<FeesPage />} />
         <Route path="exams" element={<ExamsPage />} />
         <Route path="lms" element={<LmsPage />} />
-        <Route path="qr" element={<QrPage />} />
         <Route path="reports" element={<ReportsPage />} />
         <Route path="audit" element={<AuditPage />} />
         <Route path="settings" element={<SettingsPage />} />

@@ -9,7 +9,6 @@ import {
   Globe,
   GraduationCap,
   Search,
-  ShieldCheck,
   Users,
 } from 'lucide-react';
 import { apiFetch, ApiError } from '../api';
@@ -69,20 +68,7 @@ interface TrackResult {
   updatedAt?: string;
 }
 
-interface VerifyResult {
-  valid: boolean;
-  status?: string;
-  credentialId?: string;
-  docType?: string;
-  title?: string;
-  summary?: string;
-  subjectName?: string;
-  issuedAt?: string;
-  revokedAt?: string | null;
-  reason?: string;
-}
-
-type PortalModal = 'apply' | 'track' | 'verify' | null;
+type PortalModal = 'apply' | 'track' | null;
 
 const statusTone = (status: string): 'forest' | 'oxblood' | 'amber' | 'navy' | 'brass' | 'stone' => {
   switch (status) {
@@ -135,12 +121,6 @@ export const PublicPortalPage: React.FC = () => {
   const [trackBusy, setTrackBusy] = useState(false);
   const [trackError, setTrackError] = useState('');
   const [trackResult, setTrackResult] = useState<TrackResult | null>(null);
-
-  // Verify QR state
-  const [verifyInput, setVerifyInput] = useState('');
-  const [verifyBusy, setVerifyBusy] = useState(false);
-  const [verifyError, setVerifyError] = useState('');
-  const [verifyResult, setVerifyResult] = useState<VerifyResult | null>(null);
 
   const loadPortal = useCallback(async () => {
     setLoading(true);
@@ -221,34 +201,6 @@ export const PublicPortalPage: React.FC = () => {
       setTrackError(err instanceof ApiError ? err.message : 'No matching application found.');
     } finally {
       setTrackBusy(false);
-    }
-  };
-
-  const handleVerify = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setVerifyError('');
-    setVerifyResult(null);
-    setVerifyBusy(true);
-    try {
-      const raw = verifyInput.trim();
-      let body: Record<string, unknown> = { credentialId: raw };
-      if (raw.startsWith('{')) {
-        try {
-          body = JSON.parse(raw);
-        } catch {
-          body = { qrData: raw };
-        }
-      }
-      const res = await apiFetch<VerifyResult>('/api/public/qr/verify', {
-        method: 'POST',
-        skipAuth: true,
-        body: JSON.stringify(body),
-      });
-      setVerifyResult(res);
-    } catch (err) {
-      setVerifyError(err instanceof ApiError ? err.message : 'Verification failed.');
-    } finally {
-      setVerifyBusy(false);
     }
   };
 
@@ -365,18 +317,6 @@ export const PublicPortalPage: React.FC = () => {
                 >
                   <Search className="h-4 w-4" />
                   {t('trackApplication')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setVerifyError('');
-                    setVerifyResult(null);
-                    setModal('verify');
-                  }}
-                  className="inline-flex items-center gap-2 border border-paper/30 bg-transparent px-5 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-paper/10"
-                >
-                  <ShieldCheck className="h-4 w-4" />
-                  {t('verifyDocument')}
                 </button>
               </div>
             </div>
@@ -749,76 +689,6 @@ export const PublicPortalPage: React.FC = () => {
                 <span className="font-semibold text-navy">Remarks: </span>
                 {trackResult.remarks}
               </div>
-            )}
-          </div>
-        )}
-      </Modal>
-
-      {/* Modal: Verify Document QR */}
-      <Modal
-        open={modal === 'verify'}
-        title={t('verifyDocument')}
-        onClose={() => setModal(null)}
-      >
-        <form onSubmit={handleVerify} className="space-y-4">
-          {verifyError && <Alert tone="error">{verifyError}</Alert>}
-          <Field
-            label="Credential ID or Signed QR Payload"
-            htmlFor="verify-input"
-            hint="Enter the credential ID printed on the document or paste the scanned JSON payload."
-            required
-          >
-            <textarea
-              id="verify-input"
-              rows={3}
-              className={inputClass}
-              placeholder="CAS-CRED-... or { ... }"
-              required
-              value={verifyInput}
-              onChange={(e) => setVerifyInput(e.target.value)}
-            />
-          </Field>
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="secondary" onClick={() => setModal(null)}>
-              {t('cancel')}
-            </Button>
-            <Button type="submit" disabled={verifyBusy}>
-              {verifyBusy ? 'Verifying...' : 'Verify Authenticity'}
-            </Button>
-          </div>
-        </form>
-
-        {verifyResult && (
-          <div className="mt-5 space-y-3 border-t border-hairline pt-4">
-            <Alert tone={verifyResult.valid ? 'success' : 'error'}>
-              <span className="font-semibold">
-                {verifyResult.valid ? t('verified') : t('tampered')}
-              </span>
-              {verifyResult.reason && <span className="ml-2 text-xs">{verifyResult.reason}</span>}
-            </Alert>
-            {verifyResult.credentialId && (
-              <dl className="grid grid-cols-2 gap-2 text-xs">
-                <dt className="text-muted">Credential ID</dt>
-                <dd className="font-mono text-navy">{verifyResult.credentialId}</dd>
-                {verifyResult.docType && (
-                  <>
-                    <dt className="text-muted">Document Type</dt>
-                    <dd className="text-ink">{verifyResult.docType}</dd>
-                  </>
-                )}
-                {verifyResult.title && (
-                  <>
-                    <dt className="text-muted">Title</dt>
-                    <dd className="text-ink">{verifyResult.title}</dd>
-                  </>
-                )}
-                {verifyResult.subjectName && (
-                  <>
-                    <dt className="text-muted">Issued To</dt>
-                    <dd className="text-ink">{verifyResult.subjectName}</dd>
-                  </>
-                )}
-              </dl>
             )}
           </div>
         )}

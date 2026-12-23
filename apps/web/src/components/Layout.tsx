@@ -12,7 +12,6 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  QrCode,
   Receipt,
   Settings,
   Shield,
@@ -89,7 +88,6 @@ export const AppShell: React.FC = () => {
           icon: FileSpreadsheet,
           perms: ['exams:read', 'marks:write', 'marks:verify', 'results:self'],
         },
-        { to: '/app/qr', labelKey: 'qrVerify', icon: QrCode, perms: ['qr:verify', 'qr:issue'] },
       ],
     },
     {

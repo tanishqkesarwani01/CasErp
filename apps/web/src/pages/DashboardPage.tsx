@@ -9,7 +9,6 @@ import {
   GraduationCap,
   IndianRupee,
   Megaphone,
-  QrCode,
   ShieldCheck,
   Users,
 } from 'lucide-react';
@@ -115,13 +114,6 @@ const QUICK_LINKS: QuickLink[] = [
     description: 'Bilingual institutional notices',
     icon: Megaphone,
     perms: ['circulars:read'],
-  },
-  {
-    label: 'QR Verification',
-    to: '/app/qr',
-    description: 'Issue & verify credentials',
-    icon: QrCode,
-    perms: ['qr:issue', 'qr:verify'],
   },
   {
     label: 'RBAC Matrix',

@@ -69,7 +69,7 @@ export const TimetablePage: React.FC = () => {
       if (roomFilter) qs.set('roomId', roomFilter);
 
       const [sl, off, rm, sem] = await Promise.all([
-        apiFetch<any>(`/api/timetable?${qs.toString()}`),
+        apiFetch<any>(`/api/timetable/slots?${qs.toString()}`),
         apiFetch<any>('/api/academic/offerings').catch(() => []),
         apiFetch<any>('/api/academic/rooms').catch(() => []),
         apiFetch<any>('/api/academic/semesters').catch(() => []),
@@ -94,7 +94,7 @@ export const TimetablePage: React.FC = () => {
     setBusy(true);
     setConflictError('');
     try {
-      await apiFetch('/api/timetable', {
+      await apiFetch('/api/timetable/slots', {
         method: 'POST',
         body: JSON.stringify(form),
       });
@@ -120,7 +120,7 @@ export const TimetablePage: React.FC = () => {
     if (!window.confirm('Remove this timetable slot?')) return;
     setError('');
     try {
-      await apiFetch(`/api/timetable/${slot._id}`, { method: 'DELETE' });
+      await apiFetch(`/api/timetable/slots/${slot._id}`, { method: 'DELETE' });
       setSuccess('Slot removed.');
       await load();
     } catch (err) {
